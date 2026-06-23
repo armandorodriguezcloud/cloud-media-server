@@ -1,0 +1,29 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.9.7
+    container_name: jellyfin
+    restart: unless-stopped
+    user: 1000:1000
+    group_add:
+      - "989" # render group for hardware transcoding (adjust to your host)
+    devices:
+      - /dev/dri:/dev/dri # Intel/AMD VAAPI hardware acceleration
+    environment:
+      - JELLYFIN_PublishedServerUrl=https://media.armandorodriguez.cloud
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - /srv/media/movies:/media/movies:ro
+      - /srv/media/tv:/media/tv:ro
+    ports:
+      - "8096:8096"
+
+  cloudflared:
+    image: cloudflare/cloudflared:2024.6.1
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - jellyfin

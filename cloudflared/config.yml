@@ -1,0 +1,11 @@
+# Cloudflare Tunnel ingress — routes the public hostname to the local Jellyfin
+# container. Used with a named tunnel (token supplied via TUNNEL_TOKEN).
+tunnel: media-tunnel
+credentials-file: /etc/cloudflared/media-tunnel.json
+
+ingress:
+  - hostname: media.armandorodriguez.cloud
+    service: http://jellyfin:8096
+    originRequest:
+      noTLSVerify: true
+  - service: http_status:404
